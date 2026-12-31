@@ -1,0 +1,196 @@
+{
+  "ranAt": "2026-12-31T21:47:36.393Z",
+  "baselineBundle": "c82ceae016c5ad109ba7800e44620698",
+  "restoredBundleMatches": true,
+  "killed": 17,
+  "total": 17,
+  "records": [
+    {
+      "id": "M01",
+      "what": "GF(2^8) multiplication reduces by 0x11d instead of 0x11b (brief D1)",
+      "file": "src/gf/gf256.ts",
+      "owner": "npx vitest run -t \"passes every FIPS 197-upd1 worked example\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/mds/mds.test.ts > GF(2^8) — FIPS 197-upd1 §4 > passes every FIPS 197-upd1 worked example before anything runs (invariant 1)"
+    },
+    {
+      "id": "M02",
+      "what": "the determinant skips row pivoting: a zero pivot reads as singular (brief D2)",
+      "file": "src/linalg/det.ts",
+      "owner": "npx vitest run -t \"det by hand\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/mds/mds.test.ts > Linear algebra over GF(2^8) > det by hand: [[02,03],[01,02]] = 02•02 ⊕ 03•01 = 04 ⊕ 03 = 07; a zero pivot needs a row swap: [[00,01],[01,00]] = 01"
+    },
+    {
+      "id": "M03",
+      "what": "the MDS test looks at 2×2 submatrices only (brief D3)",
+      "file": "src/mds/submatrices.ts",
+      "owner": "npx vitest run -t \"singular-minor counts match\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/mds/mds.test.ts > The MDS test — every square submatrix (FACTS 2) > singular-minor counts match the separate Python computation: identity 54, B=3 fixture 5, B=4 fixture 1, InvMixColumns 0"
+    },
+    {
+      "id": "M04",
+      "what": "weights count bits instead of bytes (brief D4)",
+      "file": "src/mds/branch.ts",
+      "owner": "npx vitest run -t \"identity 2, B=3 fixture 3\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/mds/mds.test.ts > The branch number — exact, by the support/rank method (FACTS 1a) > identity 2, B=3 fixture 3, B=4 fixture 4, MixColumns 5 (brief check B); the witness measures the same number"
+    },
+    {
+      "id": "M05",
+      "what": "the active S-box bounds use branch number 4 (brief D5)",
+      "file": "src/mds/widetrail.ts",
+      "owner": "npx vitest run -t \"MixColumns: at least 5 active S-boxes\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/mds/mds.test.ts > Wide-trail bounds (FACTS 4), scoped to AES’s round structure > MixColumns: at least 5 active S-boxes in two rounds and 25 in four (EUROCRYPT 2002, p. 108)"
+    },
+    {
+      "id": "M06",
+      "what": "the branch-number search stops at input weight 2 (brief D6)",
+      "file": "src/mds/branch.ts",
+      "owner": "npx vitest run -t \"identity 2, B=3 fixture 3\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/mds/mds.test.ts > The branch number — exact, by the support/rank method (FACTS 1a) > identity 2, B=3 fixture 3, B=4 fixture 4, MixColumns 5 (brief check B); the witness measures the same number"
+    },
+    {
+      "id": "M07",
+      "what": "a singular matrix is not flagged before the diffusion metrics (invariant 3)",
+      "file": "src/mds/catalog.ts",
+      "owner": "npx vitest run -t \"circ\\\\(01,01,00,00\\\\) is flagged non-invertible\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/mds/mds.test.ts > Fail-closed edge cases (EDGE CASES, invariant 3) > circ(01,01,00,00) is flagged non-invertible, with its 25 singular submatrices, and no branch number"
+    },
+    {
+      "id": "M08",
+      "what": "the grid parser accepts three hex digits: an entry above ff gets through",
+      "file": "src/mds/catalog.ts",
+      "owner": "npx vitest run -t \"entries outside 00–ff, or not hex\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/mds/mds.test.ts > Fail-closed edge cases (EDGE CASES, invariant 3) > entries outside 00–ff, or not hex, are refused by the parser and by assertByte"
+    },
+    {
+      "id": "M09",
+      "what": "the MDS test passes every 3×3 submatrix (shown on the page)",
+      "file": "src/mds/submatrices.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"every submatrix: all 69 determinants recomputed\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:128:3 › displayed claims › every submatrix: all 69 determinants recomputed by cofactor expansion; the counts the brief states (5.9s)"
+    },
+    {
+      "id": "M10",
+      "what": "exhibit 04 builds its cancelling input from the transposed submatrix (shown on the page)",
+      "file": "src/ui/buildPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"build your own: the failing submatrix\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:150:3 › displayed claims › build your own: the failing submatrix’s input cancels where the page says; bad entries and singular matrices refused (5.6s)"
+    },
+    {
+      "id": "M11",
+      "what": "the brute force counts one active byte too many (shown on the page)",
+      "file": "src/mds/brute.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"branch number: the witness recomputed\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:74:3 › displayed claims › branch number: the witness recomputed, the minimum confirmed by a separate search, brute force agreeing (1.0m)"
+    },
+    {
+      "id": "M12",
+      "what": "a changed matrix does not retire the computed branch number (§4.1b retirement)",
+      "file": "src/ui/branchPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"branch number: the witness recomputed\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:74:3 › displayed claims › branch number: the witness recomputed, the minimum confirmed by a separate search, brute force agreeing (6.5s)"
+    },
+    {
+      "id": "M13",
+      "what": "Gaussian elimination over GF(2) skips back-substitution: the attack decrypts wrongly (shown on the page)",
+      "file": "src/cipher/linear.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the negative claim: MixColumns with an identity S-box\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:202:3 › displayed claims › the negative claim: MixColumns with an identity S-box passes every diffusion check and is decrypted without the key (30.9s)"
+    },
+    {
+      "id": "M14",
+      "what": "a row adds its terms with 8 XORs too many (the cost table shown on the page)",
+      "file": "src/mds/cost.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"cost: every entry\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:248:3 › displayed claims › cost: every entry’s XOR count recomputed from its bit matrix; MixColumns 38 per row and 152 in all (730ms)"
+    },
+    {
+      "id": "M15",
+      "what": "negative-claim statement removed from the fixture (§4.1d bite, assertion 3)",
+      "file": "src/ui/trailPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the negative claim: MixColumns with an identity S-box\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:202:3 › displayed claims › the negative claim: MixColumns with an identity S-box passes every diffusion check and is decrypted without the key (5.8s)"
+    },
+    {
+      "id": "M16",
+      "what": "a check inside the fixture not enforced: the submatrix test (§4.1d bite, assertion 2)",
+      "file": "src/ui/trailPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the negative claim: MixColumns with an identity S-box\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:202:3 › displayed claims › the negative claim: MixColumns with an identity S-box passes every diffusion check and is decrypted without the key (30.7s)"
+    },
+    {
+      "id": "M17",
+      "what": "gate bite: muted text token darkened below 4.5:1",
+      "file": "src/style.css",
+      "owner": "npx playwright test --project=a11y --retries=0 -g \"dark theme$\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [a11y] › e2e/a11y.spec.ts:26:3 › no WCAG A/AA violations in dark theme (2.1s)"
+    }
+  ]
+}
