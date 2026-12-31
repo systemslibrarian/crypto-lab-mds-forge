@@ -1,0 +1,58 @@
+[
+  {
+    "label": "Diffusion and confusion",
+    "citation": "C. E. Shannon, “Communication Theory of Secrecy Systems,” Bell System Technical Journal 28(4), 1949, pp. 656–715.",
+    "doi": "10.1002/j.1538-7305.1949.tb00928.x",
+    "catalogId": "TP021",
+    "checkedUtc": "2026-12-31",
+    "note": "What diffusion means: Names the method of diffusion: the redundancy of a message is dissipated into long-range statistics, so an enemy must study long combinations of letters at once. Section 23 sets it beside confusion. Active S-boxes: Confusion, the other half of the pair: a complex relation between key and ciphertext. An identity S-box removes it, which is what the negative claim shows."
+  },
+  {
+    "label": "The standard",
+    "citation": "National Institute of Standards and Technology, “Advanced Encryption Standard (AES),” FIPS 197, November 26, 2001, updated May 9, 2023 (FIPS 197-upd1).",
+    "doi": "10.6028/NIST.FIPS.197-upd1",
+    "catalogId": null,
+    "checkedUtc": "2026-12-31",
+    "note": "What diffusion means: GF(2^8) arithmetic (sections 4.1 to 4.4), MixColumns as multiplication by circ(02, 03, 01, 01) (section 5.1.3), and the Appendix B trace whose round-1 columns this exhibit recomputes. Active S-boxes: The AES S-box (section 5.1.1, Table 4), ShiftRows (section 5.1.2) and the round structure the toy cipher keeps."
+  },
+  {
+    "label": "Branch numbers and the wide trail",
+    "citation": "Joan Daemen and Vincent Rijmen, “The Wide Trail Design Strategy,” Cryptography and Coding 2001, LNCS 2260, pp. 222–238.",
+    "doi": "10.1007/3-540-45325-3_20",
+    "catalogId": "CL29706",
+    "checkedUtc": "2026-12-31",
+    "note": "Branch number, exactly: Defines the differential and linear branch numbers (Definitions 3 and 4, section 4.1): the minimum, over nonzero inputs, of the active bundles before and after the map. Active S-boxes: Theorem 1 (section 4.3): at least B active S-boxes in any two-round trail. Theorem 2 (section 5.3) with Lemma 2 (section 5.4): at least B² in four rounds when the byte transposition is diffusion-optimal. Challenge: The branch number the game asks you to beat: fewer than five active bytes in and out of one column mixing."
+  },
+  {
+    "label": "Twenty-five active S-boxes",
+    "citation": "Joan Daemen and Vincent Rijmen, “AES and the Wide Trail Design Strategy,” EUROCRYPT 2002, LNCS 2332, pp. 108–109.",
+    "doi": "10.1007/3-540-46035-7_7",
+    "catalogId": "CL18852",
+    "checkedUtc": "2026-12-31",
+    "note": "Active S-boxes: States the AES consequence: combining MDS-based diffusion with byte transpositions gives a provable minimum of 25 active S-boxes in every four-round trail."
+  },
+  {
+    "label": "MDS by submatrices",
+    "citation": "Pascal Junod and Serge Vaudenay, “Perfect Diffusion Primitives for Block Ciphers,” Selected Areas in Cryptography (SAC 2004), LNCS 3357, pp. 84–99.",
+    "doi": "10.1007/978-3-540-30564-4_6",
+    "catalogId": "CL18791",
+    "checkedUtc": "2026-12-31",
+    "note": "Every square submatrix: Theorem 1, after MacWilliams and Sloane: a matrix is MDS exactly when every square submatrix is nonsingular. The paper then builds efficient 4×4 and 8×8 MDS matrices and checks the AES one. Build your own: The same criterion is the test this exhibit runs as you type, and the reason a failing submatrix hands over a low-weight input. Challenge: Why the planted matrices can be beaten and the Cauchy one cannot: one singular submatrix is enough, and a matrix with none is MDS."
+  },
+  {
+    "label": "Cheap multiplications",
+    "citation": "Christof Beierle, Thorsten Kranz and Gregor Leander, “Lightweight Multiplication in GF(2^n) with Applications to MDS Matrices,” CRYPTO 2016, pp. 625–653.",
+    "doi": "10.1007/978-3-662-53018-4_23",
+    "catalogId": "EP2016-0119",
+    "checkedUtc": "2026-12-31",
+    "note": "What it costs: Studies the cost of multiplying by one fixed element, shows how the choice of basis changes it, and argues for counting actual XOR operations rather than ones in the matrix."
+  },
+  {
+    "label": "Lightweight circulant MDS",
+    "citation": "Yongqiang Li and Mingsheng Wang, “On the Construction of Lightweight Circulant Involutory MDS Matrices,” FSE 2016, pp. 121–139.",
+    "doi": "10.1007/978-3-662-52993-5_7",
+    "catalogId": "EP2016-0406",
+    "checkedUtc": "2026-12-31",
+    "note": "Build your own: Circulant involutory MDS matrices cannot exist over a finite field such as GF(2^8); built from non-commuting binary matrices instead, they can, and one circuit then serves encryption and decryption. What it costs: Table 1 counts XORs as ones in the binary matrix minus its size and lists MixColumns at 14 + 3 × 8 = 38 per row, beside lighter circulant and Hadamard constructions."
+  }
+]

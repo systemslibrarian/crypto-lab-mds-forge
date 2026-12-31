@@ -1,0 +1,639 @@
+{
+ "kat": {
+  "field": [
+   [
+    "57",
+    "02",
+    "ae"
+   ],
+   [
+    "57",
+    "04",
+    "47"
+   ],
+   [
+    "57",
+    "08",
+    "8e"
+   ],
+   [
+    "57",
+    "10",
+    "07"
+   ],
+   [
+    "57",
+    "20",
+    "0e"
+   ],
+   [
+    "57",
+    "40",
+    "1c"
+   ],
+   [
+    "57",
+    "80",
+    "38"
+   ],
+   [
+    "57",
+    "13",
+    "fe"
+   ]
+  ],
+  "sbox": "637c777bf26b6fc53001672bfed7ab76ca82c97dfa5947f0add4a2af9ca472c0b7fd9326363ff7cc34a5e5f171d8311504c723c31896059a071280e2eb27b27509832c1a1b6e5aa0523bd6b329e32f8453d100ed20fcb15b6acbbe394a4c58cfd0efaafb434d338545f9027f503c9fa851a3408f929d38f5bcb6da2110fff3d2cd0c13ec5f974417c4a77e3d645d197360814fdc222a908846eeb814de5e0bdbe0323a0a4906245cc2d3ac629195e479e7c8376d8dd54ea96c56f4ea657aae08ba78252e1ca6b4c6e8dd741f4bbd8b8a703eb5664803f60e613557b986c11d9ee1f8981169d98e949b1e87e9ce5528df8ca1890dbfe6426841992d0fb054bb16",
+  "mixColumns": [
+   {
+    "round": 1,
+    "in": "d4bf5d30e0b452aeb84111f11e2798e5",
+    "out": "046681e5e0cb199a48f8d37a2806264c"
+   },
+   {
+    "round": 2,
+    "in": "49db873b453953897f02d2f177de961a",
+    "out": "584dcaf11b4b5aacdbe7caa81b6bb0e5"
+   },
+   {
+    "round": 3,
+    "in": "acc1d6b8efb55a7b1323cfdf457311b5",
+    "out": "75ec0993200b633353c0cf7cbb25d0dc"
+   },
+   {
+    "round": 4,
+    "in": "52a4c89485116a28e3cf2fd7f6505e07",
+    "out": "0fd6daa9603138bf6fc0106b5eb31301"
+   },
+   {
+    "round": 5,
+    "in": "e1fb967ce8c8ae9b356cd2ba974ffb53",
+    "out": "25d1a9adbd11d168b63a338e4c4cc0b0"
+   },
+   {
+    "round": 6,
+    "in": "a14f3dfe78e803fc10d5a8df4c632923",
+    "out": "4b868d6d2c4a8980339df4e837d218d8"
+   },
+   {
+    "round": 7,
+    "in": "f783403f27433df09bb531ff54aba9d3",
+    "out": "1415b5bf461615ec274656d7342ad843"
+   },
+   {
+    "round": 8,
+    "in": "be3bd4fed4e1f2c80a642cc0da83864d",
+    "out": "00512fd1b1c889ff54766dcdfa1b99ea"
+   },
+   {
+    "round": 9,
+    "in": "876e46a6f24ce78c4d904ad897ecc395",
+    "out": "473794ed40d4e4a5a3703aa64c9f42bc"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "exercise": "two-by-two",
+   "seed": 21,
+   "draws": [
+    "33a3aa6e177f7072624d8548100fe461fd99097a9a6559e4ffd1bdde8a578658"
+   ],
+   "matrix": [
+    [
+     85,
+     84,
+     103,
+     254
+    ],
+    [
+     17,
+     157,
+     99,
+     7
+    ],
+    [
+     188,
+     219,
+     196,
+     148
+    ],
+    [
+     112,
+     180,
+     238,
+     122
+    ]
+   ],
+   "worked": {
+    "answer": [
+     0,
+     254,
+     0,
+     84
+    ],
+    "won": true
+   },
+   "control": {
+    "answer": [
+     0,
+     1,
+     0,
+     136
+    ],
+    "won": true
+   },
+   "starter": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   }
+  },
+  {
+   "exercise": "two-by-two",
+   "seed": 22,
+   "draws": [
+    "56c3329fc67b9a3c5864a53998b18f34379a545de158aae524e2037234105aac"
+   ],
+   "matrix": [
+    [
+     222,
+     68,
+     27,
+     145
+    ],
+    [
+     82,
+     165,
+     62,
+     80
+    ],
+    [
+     104,
+     100,
+     38,
+     229
+    ],
+    [
+     62,
+     198,
+     82,
+     195
+    ]
+   ],
+   "worked": {
+    "answer": [
+     0,
+     145,
+     0,
+     68
+    ],
+    "won": true
+   },
+   "control": {
+    "answer": [
+     0,
+     1,
+     0,
+     118
+    ],
+    "won": true
+   },
+   "starter": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   }
+  },
+  {
+   "exercise": "two-by-two",
+   "seed": 148,
+   "draws": [
+    "e2f59585d228cce1a34cf39be2b2d8027ec37319244e657f835608e6b93b3e8a",
+    "19ac11264058ff45c448a95ce0eef5ce731f54048ade773ac0e4af97beded249"
+   ],
+   "matrix": [
+    [
+     62,
+     254,
+     207,
+     81
+    ],
+    [
+     93,
+     104,
+     160,
+     78
+    ],
+    [
+     92,
+     100,
+     30,
+     76
+    ],
+    [
+     54,
+     129,
+     139,
+     211
+    ]
+   ],
+   "worked": {
+    "answer": [
+     207,
+     0,
+     62,
+     0
+    ],
+    "won": true
+   },
+   "control": {
+    "answer": [
+     1,
+     0,
+     46,
+     0
+    ],
+    "won": true
+   },
+   "starter": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   }
+  },
+  {
+   "exercise": "three-by-three",
+   "seed": 21,
+   "draws": [
+    "33a3aa6e177f7072624d8548100fe461fd99097a9a6559e4ffd1bdde8a578658"
+   ],
+   "matrix": [
+    [
+     85,
+     84,
+     103,
+     254
+    ],
+    [
+     17,
+     157,
+     99,
+     7
+    ],
+    [
+     188,
+     219,
+     196,
+     148
+    ],
+    [
+     112,
+     180,
+     191,
+     255
+    ]
+   ],
+   "worked": {
+    "answer": [
+     65,
+     87,
+     222,
+     0
+    ],
+    "won": true
+   },
+   "control": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   },
+   "starter": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   }
+  },
+  {
+   "exercise": "three-by-three",
+   "seed": 6,
+   "draws": [
+    "75549786309699002f9ac5a94defc0337a59c88ab5941d125964290128d5c1eb",
+    "9f5576f82c06c63535631aef0536fb6176d9b805f9c1310da189f773fd90c3c8"
+   ],
+   "matrix": [
+    [
+     239,
+     20,
+     62,
+     18
+    ],
+    [
+     112,
+     202,
+     109,
+     22
+    ],
+    [
+     34,
+     121,
+     12,
+     103
+    ],
+    [
+     197,
+     65,
+     198,
+     252
+    ]
+   ],
+   "worked": {
+    "answer": [
+     188,
+     163,
+     166,
+     0
+    ],
+    "won": true
+   },
+   "control": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   },
+   "starter": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   }
+  },
+  {
+   "exercise": "three-by-three",
+   "seed": 88,
+   "draws": [
+    "d5cc82d6b3519cafe40cb665512a2b5f0478305ff9f6862fcbf91a85f8c88b5c",
+    "a36f22389d9dc448cc1e541d9e6682f276090a66072ccc70715d17c049d6549e"
+   ],
+   "matrix": [
+    [
+     89,
+     67,
+     227,
+     59
+    ],
+    [
+     56,
+     74,
+     201,
+     195
+    ],
+    [
+     87,
+     207,
+     145,
+     161
+    ],
+    [
+     184,
+     205,
+     121,
+     104
+    ]
+   ],
+   "worked": {
+    "answer": [
+     25,
+     0,
+     92,
+     251
+    ],
+    "won": true
+   },
+   "control": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   },
+   "starter": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   }
+  },
+  {
+   "exercise": "mds",
+   "seed": 21,
+   "draws": [
+    "33a3aa6e177f7072624d8548100fe461fd99097a9a6559e4ffd1bdde8a578658"
+   ],
+   "matrix": [
+    [
+     85,
+     84,
+     103,
+     254
+    ],
+    [
+     17,
+     157,
+     99,
+     7
+    ],
+    [
+     188,
+     219,
+     196,
+     148
+    ],
+    [
+     112,
+     180,
+     238,
+     255
+    ]
+   ],
+   "worked": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   },
+   "control": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   },
+   "starter": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   }
+  },
+  {
+   "exercise": "mds",
+   "seed": 22,
+   "draws": [
+    "56c3329fc67b9a3c5864a53998b18f34379a545de158aae524e2037234105aac"
+   ],
+   "matrix": [
+    [
+     222,
+     68,
+     27,
+     145
+    ],
+    [
+     82,
+     165,
+     62,
+     28
+    ],
+    [
+     104,
+     100,
+     38,
+     229
+    ],
+    [
+     62,
+     198,
+     82,
+     195
+    ]
+   ],
+   "worked": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   },
+   "control": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   },
+   "starter": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   }
+  },
+  {
+   "exercise": "mds",
+   "seed": 23,
+   "draws": [
+    "2eacbc175be37c113e18d2a1e242334e80d1ef524583da36d27f16836a3f14f4"
+   ],
+   "matrix": [
+    [
+     181,
+     252,
+     5,
+     25
+    ],
+    [
+     140,
+     9,
+     122,
+     188
+    ],
+    [
+     173,
+     23,
+     11,
+     231
+    ],
+    [
+     84,
+     104,
+     223,
+     123
+    ]
+   ],
+   "worked": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   },
+   "control": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   },
+   "starter": {
+    "answer": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "won": false
+   }
+  }
+ ]
+}

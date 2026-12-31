@@ -1,0 +1,122 @@
+{
+  "checkedUtc": "2026-12-31",
+  "scope": "Bibliographic checks for every DOI in src/reading.json: each DOI resolves in OpenAlex (and in Crossref, queried the same day) with the cited title, ordered authors, year and pages. Master Catalog Paper IDs were confirmed by finding each file in the owner's Drive library (title prefix). Daemen and Rijmen's book The Design of Rijndael, named in the brief as not in the library, was not obtained and is not cited. No change to cryptographic code, attack exercises or research claims.",
+  "records": [
+    {
+      "doi": "10.1002/j.1538-7305.1949.tb00928.x",
+      "title": "Communication Theory of Secrecy Systems",
+      "authors": [
+        "Claude E. Shannon"
+      ],
+      "year": 1949,
+      "openalexId": "W2109394932",
+      "venue": "Bell System Technical Journal",
+      "pages": "656-715",
+      "catalogId": "TP021",
+      "citation": "C. E. Shannon, “Communication Theory of Secrecy Systems,” Bell System Technical Journal 28(4), 1949, pp. 656–715.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1002/j.1538-7305.1949.tb00928.x",
+      "checkedUtc": "2026-12-31",
+      "note": "Crossref records the author as 'C. E. Shannon', used in the citation (template §2.2: initials as Crossref supplies them). Read from the owner's library copy TP021."
+    },
+    {
+      "doi": "10.6028/NIST.FIPS.197-upd1",
+      "title": "Advanced Encryption Standard (AES)",
+      "authors": [],
+      "year": 2001,
+      "openalexId": "W4238341678",
+      "venue": null,
+      "pages": null,
+      "catalogId": null,
+      "citation": "National Institute of Standards and Technology, “Advanced Encryption Standard (AES),” FIPS 197, November 26, 2001, updated May 9, 2023 (FIPS 197-upd1).",
+      "metadataSource": "https://api.openalex.org/works/doi:10.6028/NIST.FIPS.197-upd1",
+      "checkedUtc": "2026-12-31",
+      "note": "OpenAlex resolves the DOI with title 'Advanced Encryption Standard (AES)' but records no authors and the year 2001 (the original publication); Crossref records the update as issued 2023-05-09. Read from the NIST PDF (nvlpubs.nist.gov). The 2001 edition (doi:10.6028/NIST.FIPS.197) is withdrawn and now resolves to upd1 in OpenAlex."
+    },
+    {
+      "doi": "10.1007/3-540-45325-3_20",
+      "title": "The Wide Trail Design Strategy",
+      "authors": [
+        "Joan Daemen",
+        "Vincent Rijmen"
+      ],
+      "year": 2001,
+      "openalexId": "W1507705751",
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "222-238",
+      "catalogId": "CL29706",
+      "citation": "Joan Daemen and Vincent Rijmen, “The Wide Trail Design Strategy,” Cryptography and Coding 2001, LNCS 2260, pp. 222–238.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-45325-3_20",
+      "checkedUtc": "2026-12-31",
+      "note": "Library copy CL29706; LNCS 2260 read from the paper's own footer (Crossref lists the series without a volume)."
+    },
+    {
+      "doi": "10.1007/3-540-46035-7_7",
+      "title": "AES and the Wide Trail Design Strategy",
+      "authors": [
+        "Joan Daemen",
+        "Vincent Rijmen"
+      ],
+      "year": 2002,
+      "openalexId": "W1569947330",
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "108-109",
+      "catalogId": "CL18852",
+      "citation": "Joan Daemen and Vincent Rijmen, “AES and the Wide Trail Design Strategy,” EUROCRYPT 2002, LNCS 2332, pp. 108–109.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-46035-7_7",
+      "checkedUtc": "2026-12-31",
+      "note": "Library copy CL18852 is the two-page invited-talk abstract; LNCS 2332 read from its footer."
+    },
+    {
+      "doi": "10.1007/978-3-540-30564-4_6",
+      "title": "Perfect Diffusion Primitives for Block Ciphers",
+      "authors": [
+        "Pascal Junod",
+        "Serge Vaudenay"
+      ],
+      "year": 2004,
+      "openalexId": "W1542662906",
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "84-99",
+      "catalogId": "CL18791",
+      "citation": "Pascal Junod and Serge Vaudenay, “Perfect Diffusion Primitives for Block Ciphers,” Selected Areas in Cryptography (SAC 2004), LNCS 3357, pp. 84–99.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-30564-4_6",
+      "checkedUtc": "2026-12-31",
+      "note": "Library copy CL18791; LNCS 3357 and SAC 2004 read from its footer (the proceedings volume is dated 2005, Crossref and OpenAlex issue 2004)."
+    },
+    {
+      "doi": "10.1007/978-3-662-53018-4_23",
+      "title": "Lightweight Multiplication in $$GF(2^n)$$ with Applications to MDS Matrices",
+      "authors": [
+        "Christof Beierle",
+        "Thorsten Kranz",
+        "Gregor Leander"
+      ],
+      "year": 2016,
+      "openalexId": "W2500084106",
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "625-653",
+      "catalogId": "EP2016-0119",
+      "citation": "Christof Beierle, Thorsten Kranz and Gregor Leander, “Lightweight Multiplication in GF(2^n) with Applications to MDS Matrices,” CRYPTO 2016, pp. 625–653.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-662-53018-4_23",
+      "checkedUtc": "2026-12-31",
+      "note": "Library copy EP2016-0119 is the IACR ePrint 'minor revision of the final version'; the LNCS volume number is not cited because it was not confirmed from a source read."
+    },
+    {
+      "doi": "10.1007/978-3-662-52993-5_7",
+      "title": "On the Construction of Lightweight Circulant Involutory MDS Matrices",
+      "authors": [
+        "Yongqiang Li",
+        "Mingsheng Wang"
+      ],
+      "year": 2016,
+      "openalexId": "W2505213174",
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "121-139",
+      "catalogId": "EP2016-0406",
+      "citation": "Yongqiang Li and Mingsheng Wang, “On the Construction of Lightweight Circulant Involutory MDS Matrices,” FSE 2016, pp. 121–139.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-662-52993-5_7",
+      "checkedUtc": "2026-12-31",
+      "note": "Library copy EP2016-0406 is the IACR ePrint 'extended version' of the FSE 2016 paper; Table 1 was read there. LNCS volume number not cited (not confirmed)."
+    }
+  ]
+}
