@@ -45,6 +45,8 @@ describe('The MDS Forge Challenge', () => {
     const M = [[1, 1, 3, 4], [2, 2, 5, 6], [7, 8, 9, 10], [11, 12, 13, 14]];
     expect(score(M, [1, 1, 0, 0])).toBe(4);
     expect(score(M, [0xff, 0, 0, 0])).toBe(5);
+    // Column 0 times {10}: (10, 20, 70, b0) — every byte active, every low nibble zero.
+    expect(score(M, [0x10, 0, 0, 0])).toBe(5);
     expect(TARGET).toBe(4);
   });
 
@@ -74,7 +76,14 @@ describe('The MDS Forge Challenge', () => {
     const sizes: number[] = [];
     await createMdsGame('mds', { randomBytes: (n) => { sizes.push(n); return seededBytes(3)(n); } });
     expect(sizes.every((n) => n === DRAW_BYTES)).toBe(true);
-    expect(matrixFromDraw('mds', new Uint8Array(32).fill(7))).toBeNull();
+    // Eight equal bytes are one distinct byte: the draw is rejected, not used (x_i ⊕ y_j = 0 has no inverse).
+    let repeated: unknown = 'threw';
+    try {
+      repeated = matrixFromDraw('mds', new Uint8Array(32).fill(7));
+    } catch {
+      /* recorded as 'threw' */
+    }
+    expect(repeated).toBeNull();
     await expect(createMdsGame('mds', { randomBytes: () => new Uint8Array(3) })).rejects.toThrow('invalid byte string');
     await expect(createMdsGame('mds', { randomBytes: (n) => new Uint8Array(n) })).rejects.toThrow('No matrix accepted');
     const spy = vi.spyOn(crypto, 'getRandomValues');

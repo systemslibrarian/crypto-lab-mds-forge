@@ -10,7 +10,7 @@ import { join } from 'node:path';
 const BUDGETS = {
   'initial JS': 35 * 1024,
   'initial CSS': 10 * 1024,
-  // This lab's Challenge chunk also carries src/reading.json (eight annotated papers), which no
+  // This lab's Challenge chunk also carries src/reading.json (seven annotated papers), which no
   // exhibit imports; in labs whose exhibits use it, that data sits in the initial bundle instead.
   'deferred Challenge JS': 8 * 1024,
   'deferred Challenge kit JS': 25 * 1024,
