@@ -1,9 +1,9 @@
 {
-  "ranAt": "2026-12-31T21:47:36.393Z",
-  "baselineBundle": "c82ceae016c5ad109ba7800e44620698",
+  "ranAt": "2027-01-01T01:06:46.436Z",
+  "baselineBundle": "db0fb74694d4ef5ebf80542557465db4",
   "restoredBundleMatches": true,
-  "killed": 17,
-  "total": 17,
+  "killed": 23,
+  "total": 23,
   "records": [
     {
       "id": "M01",
@@ -80,7 +80,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "FAIL  src/mds/mds.test.ts > Fail-closed edge cases (EDGE CASES, invariant 3) > circ(01,01,00,00) is flagged non-invertible, with its 25 singular submatrices, and no branch number"
+      "evidence": "FAIL  src/mds/mds.test.ts > Fail-closed edge cases (EDGE CASES, invariant 3) > circ(01,01,00,00) is flagged non-invertible, with its 25 singular submatrices, and no linear bound or attack built on it"
     },
     {
       "id": "M08",
@@ -102,7 +102,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:128:3 › displayed claims › every submatrix: all 69 determinants recomputed by cofactor expansion; the counts the brief states (5.9s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:155:3 › displayed claims › every submatrix: all 69 determinants recomputed by cofactor expansion; the counts the brief states (5.6s)"
     },
     {
       "id": "M10",
@@ -113,7 +113,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:150:3 › displayed claims › build your own: the failing submatrix’s input cancels where the page says; bad entries and singular matrices refused (5.6s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:177:3 › displayed claims › build your own: the failing submatrix’s input cancels where the page says; bad entries and singular matrices refused (5.4s)"
     },
     {
       "id": "M11",
@@ -135,7 +135,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:74:3 › displayed claims › branch number: the witness recomputed, the minimum confirmed by a separate search, brute force agreeing (6.5s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:74:3 › displayed claims › branch number: the witness recomputed, the minimum confirmed by a separate search, brute force agreeing (5.8s)"
     },
     {
       "id": "M13",
@@ -146,7 +146,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:202:3 › displayed claims › the negative claim: MixColumns with an identity S-box passes every diffusion check and is decrypted without the key (30.9s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:255:3 › displayed claims › the negative claim: MixColumns with an identity S-box passes every diffusion check and is decrypted without the key (30.8s)"
     },
     {
       "id": "M14",
@@ -157,7 +157,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:248:3 › displayed claims › cost: every entry’s XOR count recomputed from its bit matrix; MixColumns 38 per row and 152 in all (730ms)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:322:3 › displayed claims › cost: every entry’s XOR count recomputed from its bit matrix; MixColumns 38 per row and 152 in all (663ms)"
     },
     {
       "id": "M15",
@@ -168,7 +168,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:202:3 › displayed claims › the negative claim: MixColumns with an identity S-box passes every diffusion check and is decrypted without the key (5.8s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:255:3 › displayed claims › the negative claim: MixColumns with an identity S-box passes every diffusion check and is decrypted without the key (5.8s)"
     },
     {
       "id": "M16",
@@ -179,7 +179,73 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:202:3 › displayed claims › the negative claim: MixColumns with an identity S-box passes every diffusion check and is decrypted without the key (30.7s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:255:3 › displayed claims › the negative claim: MixColumns with an identity S-box passes every diffusion check and is decrypted without the key (30.6s)"
+    },
+    {
+      "id": "M18",
+      "what": "review M1: the linear branch number computed on M instead of Mᵀ",
+      "file": "src/mds/branch.ts",
+      "owner": "npx vitest run -t \"M1 the review’s binary matrix\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/mds/mds.test.ts > review M1: differential and linear branch numbers > M1 the review’s binary matrix: differential B(M) = 2, linear B(Mᵀ) = 3; invertible; bounds 2/4 and 3/9"
+    },
+    {
+      "id": "M19",
+      "what": "review M1: the linear bounds row shows the differential numbers (shown on the page)",
+      "file": "src/ui/trailPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"wide-trail bounds: B and B² from the page’s own branch number\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:213:3 › displayed claims › wide-trail bounds: B and B² from the page’s own branch number, and a trail with exactly B active S-boxes (5.7s)"
+    },
+    {
+      "id": "M20",
+      "what": "review M1: the linear branch shown in exhibit 02 is the differential one (shown on the page)",
+      "file": "src/ui/branchPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"branch number: the witness recomputed\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:74:3 › displayed claims › branch number: the witness recomputed, the minimum confirmed by a separate search, brute force agreeing (6.0s)"
+    },
+    {
+      "id": "M21",
+      "what": "review M2: the public columns keep the key constant (compared without removing E(0))",
+      "file": "src/cipher/linear.ts",
+      "owner": "npx vitest run -t \"M2 the attack reports it\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/mds/mds.test.ts > review M2: the affine map does not depend on the keys > M2 the attack reports it: the 128 oracle columns equal the public zero-key columns with the identity S-box, and not with the AES S-box"
+    },
+    {
+      "id": "M22",
+      "what": "review M3: the zero map’s branch number computed for the identity instead (shown on the page)",
+      "file": "src/mds/catalog.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"branch number: the witness recomputed\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:74:3 › displayed claims › branch number: the witness recomputed, the minimum confirmed by a separate search, brute force agreeing (6.0s)"
+    },
+    {
+      "id": "M23",
+      "what": "review M4: the negative claim back to the universal “still falls”",
+      "file": "src/ui/trailPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the negative claim: MixColumns with an identity S-box\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:255:3 › displayed claims › the negative claim: MixColumns with an identity S-box passes every diffusion check and is decrypted without the key (5.6s)"
     },
     {
       "id": "M17",
@@ -190,7 +256,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [a11y] › e2e/a11y.spec.ts:26:3 › no WCAG A/AA violations in dark theme (2.1s)"
+      "evidence": "✘  1 [a11y] › e2e/a11y.spec.ts:26:3 › no WCAG A/AA violations in dark theme (1.5s)"
     }
   ]
 }
