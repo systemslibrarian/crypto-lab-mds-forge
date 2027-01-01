@@ -145,6 +145,52 @@ export const MUTATIONS = [
     replace: "      { key: 'mds', ok: a.mds.mds, enforced: false,",
     owner: CLAIM('the negative claim: MixColumns with an identity S-box'),
   },
+  // Review of 2026-12-31 — M1: differential and linear branch numbers.
+  {
+    id: 'M18', what: 'review M1: the linear branch number computed on M instead of Mᵀ',
+    file: 'src/mds/branch.ts',
+    anchor: '  return branchNumber(transpose(M));',
+    replace: '  return branchNumber(transpose(transpose(M)));',
+    owner: UNIT('M1 the review’s binary matrix'),
+  },
+  {
+    id: 'M19', what: 'review M1: the linear bounds row shows the differential numbers (shown on the page)',
+    file: 'src/ui/trailPanel.ts',
+    anchor: "            row('chosen-linear', labelOf(choice()), 'linear', l),",
+    replace: "            row('chosen-linear', labelOf(choice()), 'linear', l.branch > 0 ? b : l),",
+    owner: CLAIM('wide-trail bounds: B and B² from the page’s own branch number'),
+  },
+  {
+    id: 'M20', what: 'review M1: the linear branch shown in exhibit 02 is the differential one (shown on the page)',
+    file: 'src/ui/branchPanel.ts',
+    anchor: "h('dd', { 'data-field': 'linear-branch' }, `${a.linear.branch} (witness mask",
+    replace: "h('dd', { 'data-field': 'linear-branch' }, `${a.branch.branch} (witness mask",
+    owner: CLAIM('branch number: the witness recomputed'),
+  },
+  // M2: the key-independence check.
+  {
+    id: 'M21', what: 'review M2: the public columns keep the key constant (compared without removing E(0))',
+    file: 'src/cipher/linear.ts',
+    anchor: '  const zeroKeys = roundKeys.map(() => new Uint8Array(16));',
+    replace: '  const zeroKeys = roundKeys.map((k) => k.slice());',
+    owner: UNIT('M2 the attack reports it'),
+  },
+  // M3: the branch number of a non-invertible map.
+  {
+    id: 'M22', what: 'review M3: the zero map’s branch number computed for the identity instead (shown on the page)',
+    file: 'src/mds/catalog.ts',
+    anchor: "  if (M.every((r) => r.every((v) => v === 0))) return { status: 'zero', det: 0, branch: branchNumber(M) };",
+    replace: "  if (M.every((r) => r.every((v) => v === 0))) return { status: 'zero', det: 0, branch: branchNumber(M.map((r, i) => r.map((_, j) => Number(i === j)))) };",
+    owner: CLAIM('branch number: the witness recomputed'),
+  },
+  // M4: the negative claim's wording.
+  {
+    id: 'M23', what: 'review M4: the negative claim back to the universal “still falls”',
+    file: 'src/ui/trailPanel.ts',
+    anchor: 'may remain insecure — the identity-S-box fixture here is a concrete counterexample.',
+    replace: 'still falls.',
+    owner: CLAIM('the negative claim: MixColumns with an identity S-box'),
+  },
   {
     id: 'M17', what: 'gate bite: muted text token darkened below 4.5:1',
     file: 'src/style.css',

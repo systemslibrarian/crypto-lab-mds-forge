@@ -6,7 +6,7 @@ PDF of FIPS 197-upd1).
 
 | # | Claim | Source and section | Finding | Disposition |
 |---|---|---|---|---|
-| 1 | Branch number = min over nonzero x of wt(x) + wt(θ(x)), in bundles (bytes) | Daemen and Rijmen 2001 (CL29706), Definitions 3 and 4, §4.1 | Matches (differential and linear branch numbers; equal for the matrices here, which the page does not need). | No change. |
+| 1 | Branch number = min over nonzero x of wt(x) + wt(θ(x)), in bundles (bytes) | Daemen and Rijmen 2001 (CL29706), Definitions 3 and 4, §4.1 | Matches (differential and linear branch numbers). The first version said they were equal for the matrices here; the brief's B = 3 fixture has linear branch number 4 (Python brute force, 2026-12-31). | Corrected after the review of 2026-12-31 (M1): the page shows both, B(M) and B(Mᵀ). |
 | 2 | Any two-round trail has at least B active S-boxes | CL29706 Theorem 1, §4.3 | Matches, for a key-alternating γλ round structure. | Scoped on the page to AES's round structure. |
 | 3 | Any four-round trail has at least B² active S-boxes | CL29706 Theorem 2 (§5.3, B(θ) × B(Θ, Ξ)) and Lemma 2 (§5.4, B(Θ, Ξ) ≥ B(θ) when π is diffusion-optimal) | Matches. ShiftRows' diffusion-optimality is checked in code. | No change. |
 | 4 | "Quote from CL18852 with the section reference" (brief FACTS 4) | CL18852 | CL18852 is a two-page invited-talk abstract (pp. 108–109) with no sections; it states the 25-active-S-box bound but not the two-round statement. | Quoted with its page; two-round statement credited to CL29706. |

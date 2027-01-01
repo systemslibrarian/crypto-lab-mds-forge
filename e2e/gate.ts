@@ -723,7 +723,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   // ── Active S-boxes ──────────────────────────────────────────────────────
   await openTab(page, /Active S-boxes/, '#panel-trail');
-  await expect(page.locator('#tr-table tbody tr')).toHaveCount(2);
+  await expect(page.locator('#tr-table tbody tr')).toHaveCount(4);
   await scanAt('Trail: bounds and a two-round trail');
   await page.locator('#tr-run').click();
   await expect(page.locator('#tr-out .verdict[data-verdict="attack-failed"]')).toHaveCount(1);
@@ -738,6 +738,9 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#tr-run').click();
   await expect(page.locator('#tr-out .verdict[data-verdict="linear"]')).toHaveCount(1);
   await scanAt('Trail: failing checks, linear cipher');
+  await page.locator('#tr-matrix').selectOption('asym');
+  await expect(page.locator('#tr-kinds')).toHaveAttribute('data-linear', '3');
+  await scanAt('Trail: differential and linear branch numbers differ');
 
   // ── What it costs ───────────────────────────────────────────────────────
   await openTab(page, /What it costs/, '#panel-cost');

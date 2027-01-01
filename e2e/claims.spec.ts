@@ -123,6 +123,33 @@ test.describe('displayed claims', () => {
     const mc = await raw<Data>(page, 'br-raw');
     expect(mc.branch).toBe(5);
     expect(wt(mc.witness) + wt(mv(mc.matrix, mc.witness))).toBe(5);
+    // Review M1: the linear branch number B(Mᵀ), shown beside B(M). Binary matrix: 2 and 3.
+    type Lin = Data & { linearBranch: number; linearWitness: number[] };
+    await page.locator('#br-matrix').selectOption('asym');
+    await page.locator('#br-run').click();
+    const as = await raw<Lin>(page, 'br-raw');
+    const T = (A: number[][]) => A[0].map((_, j) => A.map((r) => r[j]));
+    expect(as.matrix).toEqual([[1, 1, 0, 0], [1, 0, 1, 0], [1, 1, 1, 0], [1, 0, 0, 1]]);
+    // For 0/1 entries each bit-plane of x maps on its own, so the 15 binary inputs give the minimum over GF(2⁸).
+    const binMin = (A: number[][]) => Math.min(...Array.from({ length: 15 }, (_, v) => { const x = [0, 1, 2, 3].map((i) => ((v + 1) >> i) & 1); return wt(x) + wt(mv(A, x)); }));
+    expect([as.branch, as.linearBranch]).toEqual([binMin(as.matrix), binMin(T(as.matrix))]);
+    expect([as.branch, as.linearBranch]).toEqual([2, 3]);
+    const bl3 = (x: Lin): number => binMin(T(x.matrix));
+    expect(wt(as.linearWitness) + wt(mv(T(as.matrix), as.linearWitness))).toBe(3);
+    await expect(page.locator('#br-result [data-field="linear-branch"]')).toHaveText(new RegExp(`^${bl3(as)} \\(witness mask`));
+    // Review M3: a non-invertible matrix is refused as a cipher layer, and its branch number is still shown.
+    for (const [id, b] of [['singular', 3], ['zero', 1]] as const) {
+      await page.locator('#br-matrix').selectOption(id);
+      await page.locator('#br-run').click();
+      await expect(page.locator(`#br-out .verdict[data-verdict="refused-${id}"]`)).toBeVisible();
+      const def = page.locator('#br-defined');
+      await expect(def).toHaveAttribute('data-branch', String(b));
+      const x = (await def.getAttribute('data-witness'))!.split(',').map(Number);
+      const Mx = id === 'zero' ? [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]] : [[1, 1, 0, 0], [0, 1, 1, 0], [0, 0, 1, 1], [1, 0, 0, 1]];
+      expect(wt(x) + wt(mv(Mx, x))).toBe(b);
+      expect(wt(x)).toBeGreaterThan(0);
+      await expect(def).toContainText('defined for any linear map');
+    }
   });
 
   test('every submatrix: all 69 determinants recomputed by cofactor expansion; the counts the brief states', async ({ page }) => {
@@ -197,6 +224,32 @@ test.describe('displayed claims', () => {
     }
     // AES: 5 and 25 (Daemen and Rijmen, EUROCRYPT 2002, p. 108).
     await expect(page.locator('#tr-table tr[data-row="aes"]')).toHaveAttribute('data-four', '25');
+    // Review M1: linear trails use B(Mᵀ). MixColumns is MDS, and every square submatrix of Mᵀ is the transpose of
+    // one of M with the same determinant, so Mᵀ is MDS too: 5 and 25, recomputed here by cofactor expansion.
+    const MC = [[2, 3, 1, 1], [1, 2, 3, 1], [1, 1, 2, 3], [3, 1, 1, 2]];
+    const T = (A: number[][]) => A[0].map((_, j) => A.map((r) => r[j]));
+    const subsets = (k: number) => Array.from({ length: 16 }, (_, m) => [0, 1, 2, 3].filter((i) => m & (1 << i))).filter((s) => s.length === k);
+    let minors = 0;
+    for (let k = 1; k <= 4; k++) for (const R of subsets(k)) for (const C of subsets(k)) { expect(cof(R.map((r) => C.map((c) => T(MC)[r][c])))).not.toBe(0); minors++; }
+    expect(minors).toBe(69);
+    await expect(page.locator('#tr-table tr[data-row="aes-linear"]')).toHaveAttribute('data-branch', '5');
+    await expect(page.locator('#tr-table tr[data-row="aes-linear"]')).toHaveAttribute('data-four', '25');
+    // The binary matrix: differential 2, linear 3 — so two rounds give 2 and 3, four rounds 4 and 9.
+    await page.locator('#tr-matrix').selectOption('asym');
+    const R4 = [[1, 1, 0, 0], [1, 0, 1, 0], [1, 1, 1, 0], [1, 0, 0, 1]];
+    const binMin = (A: number[][]) => Math.min(...Array.from({ length: 15 }, (_, v) => { const x = [0, 1, 2, 3].map((i) => ((v + 1) >> i) & 1); return wt(x) + wt(mv(A, x)); }));
+    const [bd, bl] = [binMin(R4), binMin(T(R4))];
+    expect([bd, bl]).toEqual([2, 3]);
+    for (const [key, b] of [['chosen', bd], ['chosen-linear', bl]] as const) {
+      const row = page.locator(`#tr-table tr[data-row="${key}"]`);
+      await expect(row).toHaveAttribute('data-branch', String(b));
+      await expect(row).toHaveAttribute('data-two', String(b));
+      await expect(row).toHaveAttribute('data-four', String(b * b));
+    }
+    await expect(page.locator('#tr-table tr[data-row="chosen"]')).toHaveAttribute('data-kind', 'differential');
+    await expect(page.locator('#tr-table tr[data-row="chosen-linear"]')).toHaveAttribute('data-kind', 'linear');
+    await expect(page.locator('#tr-kinds')).toContainText('they differ');
+    await expect(page.locator('#tr-table caption')).toContainText('in any differential trail');
   });
 
   test('the negative claim: MixColumns with an identity S-box passes every diffusion check and is decrypted without the key', async ({ page }) => {
@@ -231,10 +284,30 @@ test.describe('displayed claims', () => {
     expect(d.roundKeys).toHaveLength(5);
     expect(enc(hexBytes(d.secret))).toEqual(hexBytes(d.ciphertext));
     expect(d.recovered).toBe(d.secret);
+    // Review M2: the linear part does not depend on the keys — re-derived with this test's own cipher:
+    // E_K(p) ⊕ E_K(0) equals the zero-key encryption of p.
+    const enc0 = (p: number[]): number[] => {
+      let s = p;
+      for (let r = 1; r < d.roundKeys.length; r++) {
+        const shifted = s.map((_, i) => s[(i % 4) + 4 * ((Math.floor(i / 4) + (i % 4)) % 4)]);
+        s = [0, 1, 2, 3].flatMap((c) => mv(MC, shifted.slice(4 * c, 4 * c + 4)));
+      }
+      return s;
+    };
+    for (const p of [hexBytes(d.secret), hexBytes(d.ciphertext), [...Array(16).keys()]]) {
+      const zero = enc(new Array(16).fill(0));
+      expect(enc(p).map((v, i) => v ^ zero[i])).toEqual(enc0(p));
+    }
+    expect((d as unknown as { publicLinearMatches: boolean }).publicLinearMatches).toBe(true);
+    await expect(page.locator('#tr-public')).toHaveAttribute('data-matches', 'true');
+    await expect(page.locator('#tr-public')).toContainText('needs just one query');
+    await expect(page.locator('#tr-steps')).toContainText('not the fewest queries possible');
     // 3. The limitation is stated, visibly, in this state.
     const claim = out.locator('.negative-claim[data-claim="negative"]');
     await expect(claim).toBeVisible();
-    await expect(claim).toContainText('An MDS layer guarantees many active S-boxes in a characteristic. It does not make a cipher secure: a design with an MDS layer and a weak S-box, or too few rounds, still falls.');
+    await expect(claim).toContainText('An MDS layer guarantees many active S-boxes in a characteristic. It does not make a cipher secure: a design with an MDS layer and a weak S-box, or too few rounds, may remain insecure — the identity-S-box fixture here is a concrete counterexample.');
+    await expect(claim).not.toContainText('still falls');
+    await expect(claim.locator('.negative-scope')).toContainText('differential probabilities or linear correlations');
     await expect(claim).toContainText('the whole cipher is an affine map');
     // Control: the AES S-box. The same attack fails, and no negative-claim box claims success.
     await page.locator('#tr-sbox').selectOption('aes');
@@ -243,6 +316,7 @@ test.describe('displayed claims', () => {
     await expect(out.locator('.verdict[data-verdict="attack-failed"]')).toBeVisible();
     const a = await raw<Data>(page, 'tr-raw');
     expect(a.recovered).not.toBe(a.secret);
+    await expect(page.locator('#tr-public')).toHaveAttribute('data-matches', 'false');
   });
 
   test('cost: every entry’s XOR count recomputed from its bit matrix; MixColumns 38 per row and 152 in all', async ({ page }) => {

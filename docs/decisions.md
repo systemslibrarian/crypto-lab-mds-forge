@@ -48,7 +48,10 @@ brief (docs/brief.md) is binding on what to build; these record how.
   the identity S-box in a 4-round toy cipher with AES's structure and
   independent random round keys. To make "breakable by linear algebra" a
   computed result and not a sentence, the page runs the attack: 129 chosen
-  plaintexts (0 and the 128 unit blocks) give the affine map, and Gaussian
+  plaintexts (0 and the 128 unit blocks) give the affine map — the generic
+  reconstruction, not a minimum: the linear part comes from the public layers
+  alone (the keys move only the constant), which the page checks on every run,
+  so an attacker who knows the layers needs only E(0) — and Gaussian
   elimination over GF(2) decrypts an intercepted ciphertext; the secret is
   then revealed and compared. With the AES S-box the same attack fails (shown
   as one attack failing, not as security).

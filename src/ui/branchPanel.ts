@@ -72,7 +72,12 @@ export function renderBranchPanel(root: HTMLElement): void {
     if (a.status !== 'ok') {
       const r = verdict('fail', a.status === 'zero' ? ZERO_REASON : SINGULAR_REASON);
       r.setAttribute('data-verdict', a.status === 'zero' ? 'refused-zero' : 'refused-singular');
-      out.replaceChildren(r);
+      const d = a.branch;
+      // Review M3: the number is defined for any linear map; the refusal is about cipher layers.
+      out.replaceChildren(r,
+        h('p', { id: 'br-defined', 'data-branch': String(d.branch), 'data-witness': d.witness.join(','), 'data-image': d.image.join(',') },
+          `Read-only: the branch number itself is defined for any linear map, invertible or not. Here B(M) = ${d.branch}: the input x = ${vecHex(d.witness)} has ${weight(d.witness)} active byte${weight(d.witness) === 1 ? '' : 's'} and M·x = ${vecHex(d.image)} has ${weight(d.image)}. A layer that cannot be inverted is unsuitable for a cipher, so no bound, cost comparison or attack is built on this number.`),
+      );
       return;
     }
     const b = a.branch;
@@ -86,7 +91,9 @@ export function renderBranchPanel(root: HTMLElement): void {
         h('dt', {}, 'Witness x (a kernel vector of M[Z, S])'), h('dd', {}, h('code', { 'data-field': 'witness' }, vecHex(b.witness))),
         h('dt', {}, 'M·x'), h('dd', {}, h('code', { 'data-field': 'image' }, vecHex(b.image))),
         h('dt', {}, 'Measured on the witness'), h('dd', { 'data-field': 'witness-weight' }, `${weight(b.witness)} + ${weight(b.image)} = ${b.witnessWeight}`),
+        h('dt', {}, 'Linear branch number, B(Mᵀ) — for masks, by the same method on the transpose'), h('dd', { 'data-field': 'linear-branch' }, `${a.linear.branch} (witness mask ${vecHex(a.linear.witness)})`),
       ),
+      note('info', 'B(M) above is the differential branch number: differences go in as x and come out as M·x. Linear masks travel through the transpose (written in the dual basis), so linear trails are governed by B(Mᵀ). An MDS matrix has 5 for both; a non-MDS matrix may not — the binary preset has 2 and 3.'),
       matrixTable('br-minimiser', M, 'The submatrix M[Z, S] that sets the branch number.', { rows: b.zeros, cols: b.support }),
       b.witnessWeight === b.branch
         ? verdict(b.branch === 5 ? 'pass' : 'alarm', b.branch === 5
@@ -98,7 +105,7 @@ export function renderBranchPanel(root: HTMLElement): void {
       low.best !== b.branch
         ? verdict('alarm', `THE SHORT SEARCH OVERSTATES DIFFUSION — it reports ${low.best}, but a weight-${weight(b.witness)} input reaches ${b.branch}. Only the complete method sees it.`)
         : note('info', `Here the short search happens to agree (${low.best}). On the branch-number-4 matrix it does not: try it.`),
-      rawData('br-raw', 'The branch-number computation as data', { matrix: M, branch: b.branch, support: b.support, zeros: b.zeros, witness: b.witness, image: b.image, witnessWeight: b.witnessWeight, pairsExamined: b.pairsExamined, rankDeficient: b.rankDeficient, lowWeight: { best: low.best, inputs: low.inputs, witness: low.witness }, mdsBySubmatrices: a.mds.mds }),
+      rawData('br-raw', 'The branch-number computation as data', { matrix: M, branch: b.branch, support: b.support, zeros: b.zeros, witness: b.witness, image: b.image, witnessWeight: b.witnessWeight, pairsExamined: b.pairsExamined, rankDeficient: b.rankDeficient, lowWeight: { best: low.best, inputs: low.inputs, witness: low.witness }, mdsBySubmatrices: a.mds.mds, linearBranch: a.linear.branch, linearWitness: a.linear.witness }),
     );
     out.querySelectorAll('.verdict')[0]?.setAttribute('data-verdict', b.witnessWeight !== b.branch ? 'inconsistent' : b.branch === 5 ? 'b5' : `b${b.branch}`);
     const second = out.querySelectorAll('.verdict')[1];

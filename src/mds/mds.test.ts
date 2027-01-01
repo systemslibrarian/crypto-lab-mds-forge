@@ -7,10 +7,10 @@
 import { describe, expect, it } from 'vitest';
 import fips from '../kat/fips197-appendix-b.json';
 import { assertByte, fieldSelfTest, inv, isByte, mul, mulMatrixBits, xorCount, xtime } from '../gf/gf256';
-import { aes128Encrypt, MIXCOLUMNS, mixColumns, SBOX, sboxOf, shiftRows } from '../cipher/aes';
+import { aes128Encrypt, MIXCOLUMNS, mixColumns, SBOX, sboxOf, shiftRows, toyEncrypt } from '../cipher/aes';
 import { linearAttack, solveGf2 } from '../cipher/linear';
 import { apply, det, kernelVector, rank } from '../linalg/det';
-import { branchNumber, lowWeightSearch, weight } from './branch';
+import { branchNumber, linearBranchNumber, lowWeightSearch, transpose, weight } from './branch';
 import { bruteBranch, BRUTE_INPUTS } from './brute';
 import { assess, parseGrid, PRESETS } from './catalog';
 import { matrixCost, rowCost } from './cost';
@@ -216,11 +216,11 @@ describe('Fail-closed edge cases (EDGE CASES, invariant 3)', () => {
   it('the zero matrix is refused for diffusion metrics', () => {
     expect(assess(M('zero')).status).toBe('zero');
   });
-  it('circ(01,01,00,00) is flagged non-invertible, with its 25 singular submatrices, and no branch number', () => {
+  it('circ(01,01,00,00) is flagged non-invertible, with its 25 singular submatrices, and no linear bound or attack built on it', () => {
     const a = assess(M('singular'));
     expect(a.status).toBe('singular');
     if (a.status === 'singular') expect(a.mds.singular).toBe(25);
-    expect('branch' in a).toBe(false);
+    expect('linear' in a).toBe(false);
   });
   it('entries outside 00–ff, or not hex, are refused by the parser and by assertByte', () => {
     const grid = [['02', '03', '01', '01'], ['1', 'ff', '0x0a', 'FF'], ['100', 'g1', '', '-1'], ['01', '01', '02', '03']];
@@ -257,5 +257,128 @@ describe('The negative claim’s mechanism: an identity S-box makes the cipher l
     const y = Uint8Array.from({ length: 16 }, (_, i) => i * 17);
     expect(toHex(solveGf2(cols, y)!)).toBe(toHex(y));
     expect(solveGf2(cols.map(() => new Uint8Array(16)), y)).toBeNull();
+  });
+});
+
+/*
+ * Review of 2026-12-31. Expected values by hand (worked in the comments) and from a
+ * separate Python brute force over all 16,843,009 projective inputs (docs/review-2026-12-31.md).
+ */
+describe('review M1: differential and linear branch numbers', () => {
+  // Rows 1100 / 1010 / 1110 / 1001 (entries 00 or 01).
+  const R = [[1, 1, 0, 0], [1, 0, 1, 0], [1, 1, 1, 0], [1, 0, 0, 1]];
+
+  it('M1 the review’s binary matrix: differential B(M) = 2, linear B(Mᵀ) = 3; invertible; bounds 2/4 and 3/9', () => {
+    // B(M) = 2: column 4 is (0,0,0,1), so x = e4 has 1 active byte in and 1 out. It cannot be 1 (M is invertible).
+    // B(Mᵀ) = 3: the columns of Mᵀ are the rows of M, each of weight ≥ 2, so a weight-1 input gives ≥ 3, and row 1
+    // (weight 2) gives exactly 3; a weight-2 input with weight-0 output is impossible (Mᵀ is invertible).
+    // With entries in {0, 1} the minimum over GF(2⁸) is reached by a 0/1 vector (each bit-plane of x maps
+    // separately), so the 15 binary inputs below settle both, and the Python brute force agrees.
+    const binMin = (A: number[][]): number => {
+      let best = 99;
+      for (let v = 1; v < 16; v++) {
+        const x = [0, 1, 2, 3].map((i) => (v >> i) & 1);
+        const y = A.map((row) => row.reduce((acc, m, j) => acc ^ (m & x[j]), 0));
+        best = Math.min(best, x.filter(Boolean).length + y.filter(Boolean).length);
+      }
+      return best;
+    };
+    const RT = [[1, 1, 1, 1], [1, 0, 1, 0], [0, 1, 1, 0], [0, 0, 0, 1]];
+    expect(transpose(R)).toEqual(RT);
+    expect([binMin(R), binMin(RT)]).toEqual([2, 3]);
+    expect(det(R)).not.toBe(0);
+    expect(branchNumber(R).branch).toBe(2);
+    expect(linearBranchNumber(R).branch).toBe(3);
+    expect(branchNumber(R).witness.map((v) => v !== 0)).toEqual([false, false, false, true]);
+    const a = assess(M('asym'));
+    expect(a.status === 'ok' && [a.branch.branch, a.linear.branch]).toEqual([2, 3]);
+    expect([activeSboxBounds(2).twoRound, activeSboxBounds(2).fourRound, activeSboxBounds(3).twoRound, activeSboxBounds(3).fourRound]).toEqual([2, 4, 3, 9]);
+  });
+
+  it('M1 MDS matrices: MixColumns and InvMixColumns have linear branch number 5 too (a transposed minor is the same minor)', () => {
+    for (const id of ['mixcolumns', 'invmix'] as const) {
+      expect(linearBranchNumber(M(id)).branch, id).toBe(5);
+      expect(mdsTest(transpose(M(id))).mds, id).toBe(true);
+    }
+  });
+
+  it('M1 the linear branch number is mask propagation at the bit level: w = Aᵗu (Daemen–Govaerts–Vandewalle eq. 23), checked on 3×3 matrices whose B(M) and B(Mᵀ) differ', () => {
+    // Independent of `transpose`: build the 24×24 bit matrix A of y = M·x (polynomial basis), and search every
+    // output mask u ≠ 0 for min bytewt(u) + bytewt(Aᵗu). The matrices come from the Python search.
+    const cases: [number[][], number, number][] = [
+      [[[3, 1, 0], [1, 1, 0], [1, 1, 3]], 2, 3],
+      [[[3, 1, 1], [0, 1, 0], [2, 3, 1]], 3, 2],
+    ];
+    for (const [A3, bd, bl] of cases) {
+      expect(branchNumber(A3).branch).toBe(bd);
+      expect(linearBranchNumber(A3).branch).toBe(bl);
+      // Column (8j + s) of A, as a 24-bit integer: the bits of M[·][j] • 2^s in each output byte.
+      const col = (c: number): number => {
+        const j = c >> 3, sbit = c & 7;
+        let v = 0;
+        for (let i = 0; i < 3; i++) v |= mul2(A3[i][j], 1 << sbit) << (8 * i);
+        return v;
+      };
+      // Row r of Aᵗ is column r of A; (Aᵗu) bit c = parity(u & col(c)).
+      const cols = Array.from({ length: 24 }, (_, c) => col(c));
+      const parity = (x: number): number => { let p = 0; while (x) { p ^= 1; x &= x - 1; } return p; };
+      const bw = (v: number): number => ((v & 0xff) ? 1 : 0) + ((v & 0xff00) ? 1 : 0) + ((v & 0xff0000) ? 1 : 0);
+      let best = 99;
+      for (let u = 1; u < 1 << 24; u++) {
+        const wu = bw(u);
+        if (wu >= best) continue; // cannot improve
+        let w = 0;
+        for (let c = 0; c < 24; c++) if (parity(u & cols[c])) w |= 1 << c;
+        best = Math.min(best, wu + bw(w));
+      }
+      expect(best).toBe(bl);
+    }
+  });
+});
+
+describe('review M1: the brief’s fixtures', () => {
+  it('M1 the B = 3 fixture has linear branch number 4; the B = 4 fixture has 4 and 4 (separate Python brute force over 16,843,009 inputs of M and of Mᵀ)', () => {
+    expect([branchNumber(M('b3')).branch, linearBranchNumber(M('b3')).branch]).toEqual([3, 4]);
+    expect([branchNumber(M('b4')).branch, linearBranchNumber(M('b4')).branch]).toEqual([4, 4]);
+    expect([branchNumber(M('identity')).branch, linearBranchNumber(M('identity')).branch]).toEqual([2, 2]);
+  });
+});
+
+describe('review M2: the affine map does not depend on the keys', () => {
+  it('M2 with the identity S-box, E_K(p) ⊕ E_K(0) is the same for two unrelated key sets, and equals the zero-key cipher', () => {
+    const rng = seeded(41);
+    const keys = (): Uint8Array[] => Array.from({ length: 5 }, () => Uint8Array.from({ length: 16 }, () => Math.floor(rng() * 256)));
+    const K1 = keys(), K2 = keys(), Z = Array.from({ length: 5 }, () => new Uint8Array(16));
+    const lin = (K: Uint8Array[], p: Uint8Array): string => {
+      const a = toyEncrypt(p, K, MIXCOLUMNS, 'identity'), b = toyEncrypt(new Uint8Array(16), K, MIXCOLUMNS, 'identity');
+      return toHex(a.map((v, i) => v ^ b[i]));
+    };
+    for (let t = 0; t < 20; t++) {
+      const p = Uint8Array.from({ length: 16 }, () => Math.floor(rng() * 256));
+      expect(lin(K1, p)).toBe(lin(K2, p));
+      expect(lin(K1, p)).toBe(toHex(toyEncrypt(p, Z, MIXCOLUMNS, 'identity')));
+    }
+    // The constant does depend on the keys.
+    expect(toHex(toyEncrypt(new Uint8Array(16), K1, MIXCOLUMNS, 'identity'))).not.toBe(toHex(toyEncrypt(new Uint8Array(16), K2, MIXCOLUMNS, 'identity')));
+  });
+  it('M2 the attack reports it: the 128 oracle columns equal the public zero-key columns with the identity S-box, and not with the AES S-box', () => {
+    expect(linearAttack(MIXCOLUMNS, 'identity', 4, seeded(12)).publicLinearMatches).toBe(true);
+    expect(linearAttack(MIXCOLUMNS, 'aes', 4, seeded(12)).publicLinearMatches).toBe(false);
+  });
+});
+
+describe('review M3: the branch number is defined for maps that are not invertible', () => {
+  it('M3 the zero map has branch number 1; circ(01,01,00,00) has 3 — computed although neither is offered as a cipher layer', () => {
+    // Zero: x = e1 has 1 active byte and M·x = 0 has none → 1, the least possible for x ≠ 0.
+    const z = assess(M('zero'));
+    expect(z.status).toBe('zero');
+    expect(z.branch.branch).toBe(1);
+    expect(weight(z.branch.witness) + weight(apply(M('zero'), [...z.branch.witness]))).toBe(1);
+    // circ(01,01,00,00): every column has weight 2, so one active byte in gives 1 + 2 = 3; 2 would need a
+    // weight-1 column or a weight-1 kernel vector, and there is neither. (Its kernel is (c, c, c, c): 4 + 0.)
+    const s = assess(M('singular'));
+    expect(s.status).toBe('singular');
+    expect(s.branch.branch).toBe(3);
+    expect(apply(M('singular'), [7, 7, 7, 7])).toEqual([0, 0, 0, 0]);
   });
 });

@@ -1,11 +1,19 @@
 /**
  * The linear-algebra attack of exhibit 05's negative claim. With the identity
  * S-box, every step of the toy cipher is linear over GF(2) and the round keys
- * are XORed in, so E(p) = A·p ⊕ E(0) for a fixed 128×128 bit matrix A that
- * depends on the keys. An attacker who may encrypt 129 chosen plaintexts — 0
- * and the 128 single-bit blocks — reads A column by column, then solves
- * A·p = C ⊕ E(0) by Gaussian elimination to decrypt a ciphertext it was never
- * given the plaintext of. No key bit is ever recovered or needed.
+ * are XORed in, so E(p) = A·p ⊕ E(0) for a fixed 128×128 bit matrix A. A does
+ * NOT depend on the keys (corrected after the review of 2026-12-31, M2): it is
+ * the product of the public ShiftRows and column-mixing layers over the rounds,
+ * and the keys only enter the constant E(0). `publicLinearMatches` checks this
+ * on every run by rebuilding A with every round key set to zero.
+ *
+ * The attack here is the GENERIC reconstruction of an unknown affine map: 129
+ * chosen plaintexts — 0 and the 128 single-bit blocks — give A column by column,
+ * then Gaussian elimination solves A·p = C ⊕ E(0) to decrypt a ciphertext it was
+ * never given the plaintext of. It is not a minimum: an attacker who knows the
+ * layers computes A itself and needs only E(0). Its purpose is to show that
+ * diffusion without nonlinearity buys nothing; it is not an attack on AES. No key
+ * bit is ever recovered or needed.
  *
  * Bit encoding: bit k of a block is bit (k mod 8) of byte ⌊k/8⌋.
  */
@@ -53,6 +61,8 @@ export interface LinearAttack {
   readonly success: boolean;
   /** E(recovered) equals the intercepted ciphertext. */
   readonly reencrypts: boolean;
+  /** The 128 columns read from the oracle equal A computed from the public layers with all round keys zero (review M2). */
+  readonly publicLinearMatches: boolean;
   /** Three random plaintexts a, b, c: E(a) ⊕ E(b) ⊕ E(c) = E(a ⊕ b ⊕ c), the affine test. */
   readonly affineSamples: { a: string; b: string; c: string; lhs: string; rhs: string; holds: boolean }[];
 }
@@ -72,6 +82,10 @@ export function linearAttack(M: Matrix, sbox: SboxKind, rounds: number, rng: Rng
   const e0 = oracle(new Uint8Array(16));
   const columns = Array.from({ length: 128 }, (_, k) => xor(oracle(unit(k)), e0));
   const recovered = solveGf2(columns, xor(ciphertext, e0));
+  // The same 128 columns from the public layers alone: every round key zero, so E is linear and E(0) = 0.
+  const zeroKeys = roundKeys.map(() => new Uint8Array(16));
+  const publicColumns = Array.from({ length: 128 }, (_, k) => toyEncrypt(unit(k), zeroKeys, M, sbox));
+  const publicLinearMatches = publicColumns.every((c, k) => hexOf(c) === hexOf(columns[k]));
   const affineSamples = Array.from({ length: 3 }, () => {
     const a = bytesFrom(rng, 16);
     const b = bytesFrom(rng, 16);
@@ -92,6 +106,7 @@ export function linearAttack(M: Matrix, sbox: SboxKind, rounds: number, rng: Rng
     recovered: recovered ? hexOf(recovered) : null,
     success: recovered !== null && hexOf(recovered) === hexOf(secret),
     reencrypts: recovered !== null && hexOf(toyEncrypt(recovered, roundKeys, M, sbox)) === hexOf(ciphertext),
+    publicLinearMatches,
     affineSamples,
   };
 }

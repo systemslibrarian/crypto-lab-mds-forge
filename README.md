@@ -16,7 +16,7 @@ This lab computes all of it in the page. The GF(2^8) arithmetic is hand-written 
 2. **Branch number, exactly** — try inputs by hand, then the exact branch number by the support/rank method with the minimising support, zero set and witness; the weights-1-and-2 search that reports 5 for a matrix whose branch number is 4; a brute-force cross-check in a worker with a time budget.
 3. **Every square submatrix** — all 69 determinants over GF(2^8) with row and column indices and pass/fail; the MDS verdict and the separately computed branch number, which must agree. The singular circ(01, 01, 00, 00) is shown as a teaching example and refused for diffusion claims.
 4. **Build your own** — an editable 4×4 grid tested as you type; a non-MDS matrix is explained by its first singular submatrix and the cancelling input built from that submatrix's kernel.
-5. **Active S-boxes** — two- and four-round lower bounds from the branch number, beside AES; a two-round trail that meets the bound; and the negative claim: MixColumns with an identity S-box passes every diffusion check and is decrypted by linear algebra from 129 chosen plaintexts.
+5. **Active S-boxes** — two- and four-round lower bounds, differential from B(M) and linear from B(Mᵀ) (they differ for non-MDS matrices: the binary preset has 2 and 3, the brief's B = 3 fixture 3 and 4), beside AES; a two-round trail that meets the bound; and the negative claim: MixColumns with an identity S-box passes every diffusion check and is decrypted by linear algebra from 129 chosen plaintexts — the generic reconstruction of an affine map, whose linear part the page shows to be the public layers' alone (the keys move only the constant, so one query, E(0), would do for an attacker who knows the layers).
 6. **What it costs** — the XOR count of each entry (a stated metric: ones in its 8×8 binary matrix minus 8), each row and the matrix; MixColumns at 38 per row and 152 in all; the bit matrix of any entry.
 7. **Challenge** — `def forge(oracle) -> dict:` in Python: find an input with at most 4 active bytes in and out.
 
@@ -38,7 +38,8 @@ A diffusion matrix is optimal (MDS) exactly when every square submatrix is inver
 
 ## Real-World Usage
 
-- AES (FIPS 197, 2001; updated 2023) uses MixColumns, an MDS matrix over GF(2^8); Daemen and Rijmen (EUROCRYPT 2002) give its provable lower bound of 25 active S-boxes in any four-round trail.
+- AES (FIPS 197, 2001; updated 2023) uses MixColumns, an MDS matrix over GF(2^8); Daemen and Rijmen (EUROCRYPT 2002) give its provable lower bound of 25 active S-boxes in any four-round trail. MixColumns is MDS, so its differential and linear branch numbers are both 5; for a non-MDS matrix the differential branch number B(M) and the linear one B(Mᵀ) (masks in the dual basis) can differ, and a bound must say which kind of trail it covers.
+- A non-invertible matrix still has a branch number (the zero map's is 1); the page computes it read-only and refuses only to treat such a matrix as a cipher layer.
 - Lightweight designs look for MDS matrices with fewer XORs: Li and Wang (FSE 2016) and Beierle, Kranz and Leander (CRYPTO 2016) compare constructions by XOR count, and Li and Wang list MixColumns at 38 XORs per row.
 
 ## How to Run Locally
@@ -69,7 +70,7 @@ The full table is in [claims.md](claims.md).
 
 ## Negative claim
 
-> An MDS layer guarantees many active S-boxes in a characteristic. It does not make a cipher secure: a design with an MDS layer and a weak S-box, or too few rounds, still falls.
+> An MDS layer guarantees many active S-boxes in a characteristic. It does not make a cipher secure: a design with an MDS layer and a weak S-box, or too few rounds, may remain insecure — the identity-S-box fixture here is a concrete counterexample.
 
 Evidence fixture (exhibit 05): MixColumns with the identity S-box in a 4-round cipher with AES's structure and random round keys. Every diffusion check passes — invertible, 69 of 69 submatrices invertible, branch number 5, the two tests agree, ShiftRows diffusion-optimal, at least 25 active S-boxes in four rounds — and an attacker with 129 chosen plaintexts recovers an intercepted message by Gaussian elimination over GF(2): **OPTIMAL DIFFUSION — AND A LINEAR CIPHER**.
 

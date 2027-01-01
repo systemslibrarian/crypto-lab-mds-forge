@@ -178,7 +178,7 @@ below 640px; plain-language "what is this / why it matters" intro before any num
 
 ## EDGE CASES (each fails closed and teaches via its message)
 
-- Zero matrix or singular matrix: refused for diffusion metrics, reason shown.
+- Zero matrix or singular matrix: refused as a cipher layer (no bounds, cost comparison or attack), reason shown; its branch number is still computed and shown read-only (review M3, 2026-12-31).
 - Entries outside 0x00–0xff: refused.
 - Identity matrix: branch number 2, page explains why.
 - A singular matrix such as circ(01,01,00,00) (rows sum to zero in characteristic 2): flagged non-invertible; its 25 singular submatrices may be shown as a teaching example, but no diffusion claim is made.
@@ -205,6 +205,7 @@ named source before it becomes a test.
 - MixColumns: B = 5.
 **B2.** For the B = 4 fixture, the test finds an explicit weight-3 input x with wt(Mx) = 1 from the rank-deficient submatrix it identified, and checks Mx directly.
 **C. Agreement:** for every fixture, and for optional seeded random invertible matrices, "MDS by submatrices" ⇔ "B = 5". Random matrices are fuzzing, not the gate.
+**C2. Added after the outside review of 2026-12-31 (docs/review-2026-12-31.md), values from a separate Python brute force over all 16,843,009 projective inputs:** the matrix with rows 1100 / 1010 / 1110 / 1001 has differential branch number B(M) = 2 (witness e4) and linear branch number B(Mᵀ) = 3; the B = 3 fixture has B(Mᵀ) = 4; the B = 4 fixture 4 and 4; MixColumns 5 and 5. Linear trails are bounded by B(Mᵀ), differential trails by B(M). The zero map has branch number 1 and circ(01, 01, 00, 00) has 3 (shown read-only; neither is a cipher layer). With the identity S-box, E_K(p) ⊕ E_K(0) equals the zero-key encryption of p for every key.
 **D. Mutations:** (1) GF multiplication reduces by 0x11D; (2) determinant/rank skips pivoting; (3) only 2×2 minors tested; (4) branch number counts bits instead of bytes; (5) active S-box bound uses branch number 4; (6) branch search limited to weights 1–2 (killed by the B = 4 fixture).
 **E. Fail-closed named tests:** each EDGE CASE; invariant 3.
 
@@ -212,7 +213,7 @@ named source before it becomes a test.
 
 ## NEGATIVE CLAIM (§4.1d)
 
-Claim, scoped to the construction on the page: **"An MDS layer guarantees many active S-boxes in a characteristic. It does not make a cipher secure: a design with an MDS layer and a weak S-box, or too few rounds, still falls."**
+Claim, scoped to the construction on the page: **"An MDS layer guarantees many active S-boxes in a characteristic. It does not make a cipher secure: a design with an MDS layer and a weak S-box, or too few rounds, may remain insecure — the identity-S-box fixture here is a concrete counterexample."**
 
 Evidence fixture: Exhibit 5 with MixColumns paired with the identity S-box toggle: MDS check green, branch number 5 green, and `OPTIMAL DIFFUSION — AND A LINEAR CIPHER` with the negative claim visible (the whole cipher is then linear and breakable by linear algebra; say so).
 

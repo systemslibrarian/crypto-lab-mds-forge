@@ -9,6 +9,17 @@
  *   B(M) = min { |S| + n − |Z| : S ≠ ∅, M[Z, S] has rank < |S| },
  * over every input support S (weights 1 to n) and every output zero set Z.
  * The minimising pair also gives a witness: a kernel vector of M[Z, S].
+ *
+ * DIFFERENTIAL vs LINEAR (review of 2026-12-31, M1). `branchNumber(M)` is the
+ * DIFFERENTIAL branch number (Definition 3): a difference x goes in, M·x comes out.
+ * Linear masks travel the other way. At the bit level, for b = A·a the correlation
+ * between the parities uᵗb and wᵗa is nonzero exactly when w = Aᵗu (Daemen, Govaerts
+ * and Vandewalle, "Correlation Matrices", FSE 1994, eq. 23). Written per byte with the
+ * trace form Tr(u·a) — the dual basis — the transpose of "multiply by c" is again
+ * "multiply by c", so the byte-level mask map is Mᵀ and the LINEAR branch number
+ * (Definition 4) is B(Mᵀ). Byte activity does not depend on the basis. Daemen and
+ * Rijmen: "In general, the linear and differential branch number of a transformation
+ * … are not equal." For an MDS matrix both are n + 1.
  */
 import { apply, kernelVector, rank, sub, type Matrix } from '../linalg/det';
 import { mul } from '../gf/gf256';
@@ -29,6 +40,14 @@ export interface BranchResult {
   readonly rankDeficient: number;
   /** The largest input weight the search looked at. */
   readonly maxInputWeight: number;
+}
+
+/** Mᵀ over GF(2⁸): entry (i, j) of the result is M[j][i]. */
+export const transpose = (M: Matrix): number[][] => M[0].map((_, j) => M.map((row) => row[j]));
+
+/** The linear branch number: masks propagate through Mᵀ (see above), so B_l(M) = B(Mᵀ). */
+export function linearBranchNumber(M: Matrix): BranchResult {
+  return branchNumber(transpose(M));
 }
 
 /** Input supports examined: every size from 1 to n. */

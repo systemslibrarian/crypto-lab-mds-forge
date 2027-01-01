@@ -41,7 +41,7 @@ export function activeSboxBounds(branch: number): Bounds {
 }
 
 /**
- * A two-round trail that meets the two-round bound, built from a branch-number
+ * A two-round DIFFERENTIAL trail that meets the two-round bound, built from a (differential) branch-number
  * witness x (wt(x) + wt(Mx) = B): the difference x enters column 0's mixing.
  * Before ShiftRows, row r of column 0 sat in column r, so round 1's active
  * S-boxes are at (r, r) for each active x_r; round 2's are at (r, 0) for each
