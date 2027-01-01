@@ -78,8 +78,8 @@ export const MUTATIONS = [
   {
     id: 'M07', what: 'a singular matrix is not flagged before the diffusion metrics (invariant 3)',
     file: 'src/mds/catalog.ts',
-    anchor: "  if (d === 0) return { status: 'singular', det: 0, mds: mdsTest(M) };",
-    replace: "  if (d === 0 && M.length > 4) return { status: 'singular', det: 0, mds: mdsTest(M) };",
+    anchor: "  if (d === 0) return { status: 'singular', det: 0, mds: mdsTest(M), branch: branchNumber(M) };",
+    replace: "  if (d === 0 && M.length > 4) return { status: 'singular', det: 0, mds: mdsTest(M), branch: branchNumber(M) };",
     owner: UNIT('circ(01,01,00,00) is flagged non-invertible'),
   },
   {
